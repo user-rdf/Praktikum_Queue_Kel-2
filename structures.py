@@ -235,16 +235,30 @@ class StablePriorityQueue:
 
     def enqueue(self, value, priority: int):
         # D1: validasi integer (bool harus ditolak), heappush.
-        raise NotImplementedError('TODO D1 enqueue')
+        if isinstance(priority, bool) or not isinstance(priority, int):
+            raise TypeError('priority must be an integer')
+        # sequence unik -> perbandingan tuple tidak pernah sampai ke value,
+        # sehingga payload yang tidak bisa dibandingkan (dict) tetap aman.
+        heapq.heappush(self._heap, (priority, self._sequence, value))
+        self._sequence += 1
 
     def dequeue(self):
         # D2: kembalikan tuple (value, priority).
-        raise NotImplementedError('TODO D2 dequeue')
+        if not self._heap:
+            raise IndexError('dequeue from empty priority queue')
+        priority, _, value = heapq.heappop(self._heap)
+        return value, priority
 
     def peek(self):
         # D3: kembalikan tuple (value, priority) tanpa menghapus.
-        raise NotImplementedError('TODO D3 peek')
+        if not self._heap:
+            raise IndexError('peek from empty priority queue')
+        priority, _, value = self._heap[0]
+        return value, priority
 
     def to_priority_order(self):
         # D4: urutan layanan sebagai list tuple tanpa mengubah heap.
-        raise NotImplementedError('TODO D4 to_priority_order')
+        # sorted() bekerja pada salinan; key eksplisit agar value tidak dibandingkan.
+        ordered = sorted(self._heap, key=lambda item: (item[0], item[1]))
+        return [(value, priority) for priority, _, value in ordered]
+
