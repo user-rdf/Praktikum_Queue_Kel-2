@@ -102,19 +102,39 @@ class LinkedQueue:
 
     def enqueue(self, value):
         # B1: Tambahkan node baru di tail; perlakukan empty secara khusus.
-        raise NotImplementedError('TODO B1 enqueue')
+        node = _QueueNode(value)
+        if self._tail is None:
+            self._head = self._tail = node
+        else:
+            self._tail.next = node
+            self._tail = node
+        self._size += 1
 
     def dequeue(self):
         # B2: Lepas node head; ketika drain, tail harus None.
-        raise NotImplementedError('TODO B2 dequeue')
+        if self._head is None:
+            raise IndexError('dequeue from empty queue')
+        node = self._head
+        self._head = node.next
+        if self._head is None:
+            self._tail = None
+        node.next = None
+        self._size -= 1
+        return node.value
 
     def peek(self):
         # B3: Lihat value head tanpa mengubah struktur.
-        raise NotImplementedError('TODO B3 peek')
+        if self._head is None:
+            raise IndexError('peek from empty queue')
+        return self._head.value
 
     def to_list(self):
         # B4: Traversal dari head hingga None.
-        raise NotImplementedError('TODO B4 to_list')
+        out, cur = [], self._head
+        while cur is not None:
+            out.append(cur.value)
+            cur = cur.next
+        return out
 
 
 @dataclass(slots=True)
@@ -138,25 +158,67 @@ class LinkedDeque:
         return self._size == 0
 
     def add_first(self, value):
-        raise NotImplementedError('TODO C1 add_first')
+        node = _DequeNode(value)
+        if self._head is None:
+            self._head = self._tail = node
+        else:
+            node.next = self._head
+            self._head.prev = node
+            self._head = node
+        self._size += 1
 
     def add_last(self, value):
-        raise NotImplementedError('TODO C2 add_last')
+        node = _DequeNode(value)
+        if self._tail is None:
+            self._head = self._tail = node
+        else:
+            node.prev = self._tail
+            self._tail.next = node
+            self._tail = node
+        self._size += 1
 
     def remove_first(self):
-        raise NotImplementedError('TODO C3 remove_first')
+        if self._head is None:
+            raise IndexError('remove_first from empty deque')
+        node = self._head
+        self._head = node.next
+        if self._head is None:
+            self._tail = None
+        else:
+            self._head.prev = None
+        node.next = None
+        self._size -= 1
+        return node.value
 
     def remove_last(self):
-        raise NotImplementedError('TODO C4 remove_last')
+        if self._tail is None:
+            raise IndexError('remove_last from empty deque')
+        node = self._tail
+        self._tail = node.prev
+        if self._tail is None:
+            self._head = None
+        else:
+            self._tail.next = None
+        node.prev = None
+        self._size -= 1
+        return node.value
 
     def peek_first(self):
-        raise NotImplementedError('TODO C5 peek_first')
+        if self._head is None:
+            raise IndexError('peek_first from empty deque')
+        return self._head.value
 
     def peek_last(self):
-        raise NotImplementedError('TODO C6 peek_last')
+        if self._tail is None:
+            raise IndexError('peek_last from empty deque')
+        return self._tail.value
 
     def to_list(self):
-        raise NotImplementedError('TODO C7 to_list')
+        out, cur = [], self._head
+        while cur is not None:
+            out.append(cur.value)
+            cur = cur.next
+        return out
 
 
 class StablePriorityQueue:
