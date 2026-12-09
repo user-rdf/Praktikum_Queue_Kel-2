@@ -37,27 +37,48 @@ class ArrayRingQueue:
 
     def _resize(self, new_capacity: int):
         # A1: Copy elemen menurut urutan LOGIS; reset front = 0.
-        raise NotImplementedError('TODO A1 resize')
+        new_data = [None] * new_capacity
+        for i in range(self._size):
+            new_data[i] = self._data[(self._front + i) % len(self._data)]
+        self._data = new_data
+        self._front = 0
 
     def enqueue(self, value: Any):
         # A2: Resize jika penuh, tentukan slot belakang modulo kapasitas.
-        raise NotImplementedError('TODO A2 enqueue')
+        if self._size == len(self._data):
+            self._resize(2 * len(self._data))
+        rear = (self._front + self._size) % len(self._data)
+        self._data[rear] = value
+        self._size += 1
 
     def dequeue(self):
         # A3: Ambil elemen tertua, pindahkan front modulo kapasitas.
-        raise NotImplementedError('TODO A3 dequeue')
+        if self._size == 0:
+            raise IndexError('dequeue from empty queue')
+        value = self._data[self._front]
+        self._data[self._front] = None  
+        self._front = (self._front + 1) % len(self._data)
+        self._size -= 1
+        if self._size == 0:
+            self._front = 0  
+        return value
 
     def peek(self):
         # A4: Lihat elemen pertama tanpa menghapus.
-        raise NotImplementedError('TODO A4 peek')
+        if self._size == 0:
+            raise IndexError('peek from empty queue')
+        return self._data[self._front]
 
     def to_list(self):
         # A5: Return data dari depan ke belakang. Dipakai untuk tracing.
-        raise NotImplementedError('TODO A5 to_list')
+        return [self._data[(self._front + i) % len(self._data)]
+                for i in range(self._size)]
 
     def clear(self):
         # A6: Kembali ke kapasitas awal dan state kosong.
-        raise NotImplementedError('TODO A6 clear')
+        self._data = [None] * self._initial_capacity
+        self._front = 0
+        self._size = 0
 
 
 @dataclass(slots=True)
