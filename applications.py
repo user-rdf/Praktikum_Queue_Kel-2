@@ -13,24 +13,33 @@ class ServiceDesk:
 
     def submit_normal(self, ticket):
         # E1: FIFO queue.
-        raise NotImplementedError('TODO E1 normal')
+        self.normal.enqueue(ticket)
 
     def submit_urgent(self, ticket, priority: int):
         # E2: Priority queue (angka lebih kecil lebih penting).
-        raise NotImplementedError('TODO E2 urgent')
+        self.urgent.enqueue(ticket, priority)
 
     def return_to_front(self, ticket):
         # E3: Deque, masuk depan.
-        raise NotImplementedError('TODO E3 followup front')
+        self.followup.add_first(ticket)
 
     def return_to_back(self, ticket):
         # E4: Deque, masuk belakang.
-        raise NotImplementedError('TODO E4 followup back')
+        self.followup.add_last(ticket)
 
     def next_ticket(self):
         # E5: urgent → followup → normal. Tuple (jenis, ticket, priority).
-        raise NotImplementedError('TODO E5 next_ticket')
+        if not self.urgent.is_empty():
+            ticket, priority = self.urgent.dequeue()
+            return ('urgent', ticket, priority)
+        if not self.followup.is_empty():
+            return ('followup', self.followup.remove_first(), None)
+        if not self.normal.is_empty():
+            return ('normal', self.normal.dequeue(), None)
+        raise IndexError('no pending tickets')
 
     def pending_counts(self):
         # E6: dict {'urgent': ..., 'followup': ..., 'normal': ...}
-        raise NotImplementedError('TODO E6 pending_counts')
+        return {'urgent': len(self.urgent),
+                'followup': len(self.followup),
+                'normal': len(self.normal)}
